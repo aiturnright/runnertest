@@ -1,0 +1,46 @@
+name: Test Self-Hosted Runner
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test-runner:
+    permissions:
+      contents: read
+    name: Test Self-Hosted Runner
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print runner info
+        run: |
+          echo "Runner name:    $RUNNER_NAME"
+          echo "Runner OS:      $RUNNER_OS"
+          echo "Runner arch:    $RUNNER_ARCH"
+          echo "Workspace:      $GITHUB_WORKSPACE"
+
+      - name: Print OS information
+        run: |
+          uname -a
+          cat /etc/os-release || true
+
+      - name: Check available tools
+        run: |
+          echo "=== Shell ==="
+          echo "$SHELL"
+          echo "=== Git ==="
+          git --version
+          echo "=== curl ==="
+          curl --version | head -1
+          echo "=== Docker (optional) ==="
+          docker --version 2>/dev/null || echo "Docker not available"
+
+      - name: Run a simple test
+        run: |
+          echo "Hello from self-hosted runner!"
+          echo "Current directory: $(pwd)"
+          echo "Files in workspace:"
+          ls -la
